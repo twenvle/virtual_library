@@ -1,0 +1,25 @@
+﻿reaction,reaction_name,exclusion_reason,description,count
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),missing_identifier,Identifierが欠損,0
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),missing_smiles,SMILESが欠損,0
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),invalid_smiles,SMILESが不正またはダミー原子を含む,1
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),contains_isotope,同位体標識を含む,0
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),contains_carboxylic_acid,除外対象のCOOH/COO−を含む,43223
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),contains_hydrolysable_group,アルコール／フェノール相手から除外する加水分解性官能基を含む,3281
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),wrong_hydroxyl_count,反応性OHがちょうど1つでない,1193
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),contains_fluorine,F原子を含む（TFA例外を除く）,2318
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),contains_bromine,Br原子を含む,0
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),missing_terminal_vinyl,末端ビニル基（R–CH=CH2）を含まない,0
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),multiple_vinyl_groups,末端ビニル基（R–CH=CH2）を2個以上含む,0
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),contains_extra_alkyne,炭素－炭素三重結合数が条件外,0
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),missing_terminal_alkyne,末端アルキンを含まない,0
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),boronate_count_not_one,芳香族ボロン酸／エステルが1個でない,0
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),contains_sulfonic_acid,スルホン酸を含む,87
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),contains_sulfur_oh,S－OHを含む,48
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),contains_phosphorus_oh,P－OHを含む,143
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),contains_extra_boron_oh,反応点以外のB－OHを含む,66
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),contains_thiocarboxylic_acid,チオカルボン酸を含む,4
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),contains_metal,金属原子を含む,205
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),ionic_smiles,形式電荷を含む,426
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),multiple_components,複数成分を含む,1101
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),molecular_weight_exceeded,分子量上限を超過,0
+snar_o_arylation,SNAr O-arylation (aryl fluoride + alcohol/phenol),3d_generation_failed,3D構造生成に失敗,7
