@@ -6,15 +6,13 @@ Jupyter:
 CLI:
     python chemspace_filter.py partners.csv trial --max-usd 100 --mmol 1.53 --limit 5
 入力はUTF-8 CSV。元の列を保持。出力先は原料ファイルごとに変更する。
-APIキーは環境変数 CHEMSPACE_API_KEY または非表示入力。SMILESのみ外部送信。
+api_key_file または --api-key-file にUTF-8の鍵ファイルを指定可能。SMILESのみ外部送信。
 参考 https://api.chem-space.com/docs/  https://wiki.docking.org/index.php?title=Chemspace_API
 """
 import argparse
 import csv
-import getpass
 import json
 import math
-import os
 import sqlite3
 import time
 from collections import Counter
@@ -27,10 +25,28 @@ BASE = "https://api.chem-space.com"
 FIELDS = "status required_mg vendor pack_mg packs total_usd purity shipsWithin checked_utc note".split()
 
 
+def read_api_key(path):
+    """UTF-8の1行を読み込む。相対パスはプロジェクト基準。"""
+    if path is None or not str(path).strip():
+        raise ValueError("APIキーのファイル名を指定してください")
+    file = Path(path).expanduser()
+    if not file.is_absolute():
+        folder = Path(__file__).resolve().parent
+        file = (folder.parent if folder.name == "scripts" else folder) / file
+    try:
+        value = file.read_text(encoding="utf-8-sig").strip()
+    except UnicodeDecodeError:
+        raise ValueError("APIキーのファイルをUTF-8で保存してください") from None
+    if not value or not value.isascii() or not value.isprintable() or " " in value:
+        raise ValueError("ファイルにはAPIキーだけを1行で記載してください")
+    return value
+
+
 class Client:
-    def __init__(self, interval):
+    def __init__(self, interval, api_key_file):
         self.session = requests.Session()
-        self.key = self.token = None
+        self.key = read_api_key(api_key_file)
+        self.token = None
         self.expiry = self.next_call = 0
         self.interval = interval
 
@@ -61,7 +77,6 @@ class Client:
         for page in range(1, 101):
             for retry in range(2):
                 if time.monotonic() >= self.expiry:
-                    self.key = self.key or os.getenv("CHEMSPACE_API_KEY") or getpass.getpass("Chemspace API key: ")
                     auth = self.request("/auth/token", self.key.strip())
                     self.token = auth["access_token"]
                     self.expiry = time.monotonic() + max(1, int(auth.get("expires_in", 3600)) - 60)
@@ -131,7 +146,7 @@ def choose(items, need, budget, multi=False):
 
 
 def run(source, out, *, max_usd, mmol=None, mg=None, column="SMILES",
-        multi=False, interval=2, cache_days=7, limit=None):
+        multi=False, interval=2, cache_days=7, limit=None, api_key_file="config/chemspace_api_key.txt"):
     """limitは先頭行数。再実行でCSVを再作成。cache_days=0で再取得。"""
     from rdkit import Chem
     from rdkit.Chem import Descriptors
@@ -139,7 +154,7 @@ def run(source, out, *, max_usd, mmol=None, mg=None, column="SMILES",
         raise ValueError("mmol または mg のどちらか一方を指定してください")
     amount = positive(mg if mmol is None else mmol)
     budget = positive(max_usd)
-    client = Client(positive(interval))
+    client = Client(positive(interval), api_key_file)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     counts = Counter()
@@ -217,6 +232,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group(required=True)
     for name in ("mg", "mmol"):
         group.add_argument("--"+name, type=float)
+    parser.add_argument("--api-key-file", default="config/chemspace_api_key.txt", help="UTF-8 text file containing the API key")
     parser.add_argument("--column", default="SMILES")
     parser.add_argument("--multi", action="store_true")
     parser.add_argument("--limit", type=int)

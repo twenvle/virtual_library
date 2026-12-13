@@ -1,0 +1,40 @@
+# パスはこのプロジェクトのルートから指定
+input_dir: data/raw
+output_dir: data
+acid: phthalic_acid.csv
+# 実行しない反応は行頭に # を付ける
+partners:
+  snar_o_arylation: [alcohol.csv, phenol.csv]
+  sonogashira: [alkyne.csv]
+  suzuki_miyaura: [boronic_acid.csv]
+  heck: [vinyl.csv]
+random_seed: 42
+# 反応相手のみ。分子量上限なしは null
+preprocessing:
+  max_molecular_weight: null
+  check_3d: true
+
+chemspace:
+  # 添付スクリプトの例。原料ごとの予算と必要量を確認してください
+  api_key_file: chemspace_api_key.txt
+  max_usd: 100
+  mmol: 2
+  mg: null
+  multi: false
+  interval: 2
+  cache_days: 7
+  limit: 5  # 各CSV先頭5行。全件は null
+
+reduction:
+  method: fingerprint_tanimoto  # または pca_kmeans
+  target: 2000  # 両手法共通。反応を合算した目標件数
+  fingerprint_tanimoto:
+    radius: 2
+    n_bits: 2048
+    ensure_each_reaction: true
+  pca_kmeans:
+    variance: 0.95
+    batch_size: 4096
+    n_init: 5
+    max_iter: 200
+
