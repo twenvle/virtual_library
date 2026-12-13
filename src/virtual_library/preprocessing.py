@@ -309,6 +309,19 @@ def _common_exclusion_reason(
     return None
 
 
+def _output_smiles(Chem: Any, mol: Any, smiles: str, reason: str | None) -> str:
+    """採用・除外とも立体情報を含む正準SMILESで出力し、解析不能時は原文を残す。"""
+    if reason == "missing_identifier" and smiles:
+        # Identifier 欠損行ではフィルタ時の分子解析が省略される。
+        try:
+            mol = Chem.MolFromSmiles(smiles, sanitize=True)
+        except (RuntimeError, ValueError):
+            return smiles
+    if mol is None or mol.GetNumAtoms() == 0:
+        return smiles
+    return Chem.MolToSmiles(mol, canonical=True, isomericSmiles=True)
+
+
 def preprocess_csv(config: PartnerPreprocessingConfig) -> tuple[int, int, Counter[str]]:
     pd, Chem, AllChem, Descriptors = _deps()
     frame = pd.read_csv(config.input_path, encoding="utf-8-sig")
@@ -348,6 +361,7 @@ def preprocess_csv(config: PartnerPreprocessingConfig) -> tuple[int, int, Counte
             if not ok:
                 reason = handle_reason
 
+        smiles = _output_smiles(Chem, mol, smiles, reason)
         if reason is None:
             accepted.append({"Identifier": identifier, "SMILES": smiles})
         else:
@@ -456,6 +470,7 @@ def preprocess_phthalic_derivatives_csv(
                 if len(carboxyl_carbons) >= 3:
                     reason = "three_or_more_carboxyl_groups"
 
+        smiles = _output_smiles(Chem, mol, smiles, reason)
         if reason is None:
             accepted.append({"Identifier": identifier, "SMILES": smiles})
         else:
