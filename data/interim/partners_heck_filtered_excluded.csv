@@ -248,7 +248,7 @@ CSSB00009869879,C=CCCC(CCC=C)=O,heck,Heck coupling (aryl bromide + terminal alke
 CSSB00102564046,C=CCOC(NC(CCNC(OCC1c(cccc2)c2-c2c1cccc2)=O)C(O)=O)=O,heck,Heck coupling (aryl bromide + terminal alkene),contains_carboxylic_acid,除外対象のCOOH/COO−を含む
 CSSB00009881807,C=CCOc(ccc(CC(O)=O)c1)c1Cl,heck,Heck coupling (aryl bromide + terminal alkene),contains_carboxylic_acid,除外対象のCOOH/COO−を含む
 CSSB00000054907,C=CCNc1nc(N(CC2)CCN2C(c(cc2)ccc2F)c(cc2)ccc2F)nc(NCC=C)n1,heck,Heck coupling (aryl bromide + terminal alkene),multiple_vinyl_groups,末端ビニル基（R–CH=CH2）を2個以上含む
-CSSB15546417894,C=CC(OCCCCOC(Oc(cc1)ccc1C(Oc(cc1)ccc1C(OC(COC12)C1OCC2OC(c(cc1)ccc1OC(c(cc1)ccc1OC(OCCCCOC(C=C)=O)=O)=O)=O)=O)=O)=O)=O,heck,Heck coupling (aryl bromide + terminal alkene),3d_generation_failed,3D構造生成に失敗
+CSSB15546417894,C=CC(OCCCCOC(Oc(cc1)ccc1C(Oc(cc1)ccc1C(OC(COC12)C1OCC2OC(c(cc1)ccc1OC(c(cc1)ccc1OC(OCCCCOC(C=C)=O)=O)=O)=O)=O)=O)=O)=O,heck,Heck coupling (aryl bromide + terminal alkene),multiple_vinyl_groups,末端ビニル基（R–CH=CH2）を2個以上含む
 CSSB00000059329,Cc1c(/C=C2\N=C(/C=C(/C(C=C)=C3C)\N/C\3=C\C(C(C)=C3CCC(OC)=O)=N/C\3=C3)C(C)=C\2C=C)[nH]c/3c1CCC(OC)=O,heck,Heck coupling (aryl bromide + terminal alkene),multiple_vinyl_groups,末端ビニル基（R–CH=CH2）を2個以上含む
 CSSB14839614068,Cc1c(/C=C2\N=C(/C=C3\N=C(/C=C(/C(C)=C4CCC(O)=O)\N/C\4=C4)C(C)=C\3C=C)C(C)=C\2C=C)[nH]c/4c1CCC(O)=O,heck,Heck coupling (aryl bromide + terminal alkene),contains_carboxylic_acid,除外対象のCOOH/COO−を含む
 CSSB00012307193,C=CC(c(cc1)ccc1Br)N,heck,Heck coupling (aryl bromide + terminal alkene),contains_bromine,Br原子を含む
@@ -506,7 +506,7 @@ CSSB00009832966,C=CCS(CC(O)=O)(=O)=O,heck,Heck coupling (aryl bromide + terminal
 CSSB00011996610,CC(C)(CCC=C)C(O)=O,heck,Heck coupling (aryl bromide + terminal alkene),contains_carboxylic_acid,除外対象のCOOH/COO−を含む
 CSSB02495362928,C=CC(O)=O.C=CC(O)=O.OC(CC(C1)C2)(CC1C1)CC21O,heck,Heck coupling (aryl bromide + terminal alkene),contains_carboxylic_acid,除外対象のCOOH/COO−を含む
 CSSB00010072256,C=CC[n]1c2ncnc(Cl)c2c(I)c1,heck,Heck coupling (aryl bromide + terminal alkene),contains_metal,金属原子を含む
-CSSB20621206619,C=CCOCCCOCC(COCCCOCC=C)(COCCCOCC=C)COCc1ccccc1,heck,Heck coupling (aryl bromide + terminal alkene),multiple_vinyl_groups,末端ビニル基（R–CH=CH2）を2個以上含む
+CSSB20621206619,C=CCOCCCOCC(COCCCOCC=C)(COCCCOCC=C)COCc1ccccc1,heck,Heck coupling (aryl bromide + terminal alkene),3d_generation_failed,3D構造生成に失敗
 CSSB00010435413,C=CCC(c1cccc([N+]([O-])=O)c1)O,heck,Heck coupling (aryl bromide + terminal alkene),ionic_smiles,形式電荷を含む
 CSSB20620527333,Cc(c(C=C)c1C=C2N=C(/C=C(/C(CCC(O)=O)=C3C)\N4C3=CC(C(C)=C3C=C)=NC3=C3)C(CCC(O)=O)=C2C)c3[n]1[Sn]4(Cl)Cl,heck,Heck coupling (aryl bromide + terminal alkene),contains_carboxylic_acid,除外対象のCOOH/COO−を含む
 CSSB20504686628,CC(C)(C)[P+](C(C)(C)C)(c(cccc1)c1-c1ccccc1)[Pd]OS(C(F)(F)F)(=O)=O.[CH2]C=C,heck,Heck coupling (aryl bromide + terminal alkene),contains_metal,金属原子を含む
