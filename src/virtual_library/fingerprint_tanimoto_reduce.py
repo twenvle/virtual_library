@@ -55,6 +55,8 @@ class FingerprintMaxMinConfig:
     representatives_filename: str = "tanimoto_maxmin_representatives.csv"
     assignments_filename: str = "tanimoto_maxmin_assignments.csv"
 
+    max_molecular_weight: float | None = None
+
     def __post_init__(self) -> None:
         raw_paths = (
             (self.input_paths,)
@@ -251,10 +253,26 @@ def write_csv(path: Path, fieldnames: list[str], rows: list[dict]) -> None:
         writer.writerows(rows)
 
 
+
+def filter_products(smiles, mols, limit):
+    if limit is None:
+        return smiles, mols
+    import math
+    from rdkit.Chem import Descriptors
+    if type(limit) not in (int, float) or not math.isfinite(limit) or limit <= 0:
+        raise ValueError("reduction.max_molecular_weight must be a positive number or null")
+    indices = [i for i, mol in enumerate(mols) if Descriptors.MolWt(mol) <= limit]
+    print(f"MW <= {limit}: before={len(mols)}, excluded={len(mols)-len(indices)}, retained={len(indices)}")
+    if not indices:
+        raise ValueError("No products remain after max_molecular_weight filtering")
+    return [smiles[i] for i in indices], [mols[i] for i in indices]
+
+
 def reduce_library(config: FingerprintMaxMinConfig) -> FingerprintMaxMinResult:
     """Run fingerprint-based MaxMin selection and write two CSV outputs."""
     input_paths = list(config.input_paths)
     smiles, mols, provenance = read_and_deduplicate(input_paths)
+    smiles, mols = filter_products(smiles, mols, config.max_molecular_weight)
     if config.n_picks > len(smiles):
         print(
             f"Requested {config.n_picks} picks, but only {len(smiles)} unique "
@@ -369,6 +387,7 @@ def main() -> None:
     )
     parser.set_defaults(ensure_each_reaction=True)
     parser.add_argument("--output-dir", type=Path, default=None)
+    parser.add_argument("--max-molecular-weight", "--max-mw", type=float)
     args = parser.parse_args()
 
     if args.n_picks < 1:
@@ -380,6 +399,7 @@ def main() -> None:
 
     reduce_library(FingerprintMaxMinConfig(
         input_paths=args.input,
+        max_molecular_weight=args.max_molecular_weight,
         n_picks=args.n_picks,
         radius=args.radius,
         n_bits=args.n_bits,

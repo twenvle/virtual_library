@@ -1,3 +1,7 @@
 .venv/
 reference/
 chemspace_api_key.txt
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal

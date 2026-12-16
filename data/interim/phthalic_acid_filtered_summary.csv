@@ -1,0 +1,6 @@
+﻿exclusion_reason,description,count
+missing_identifier,Identifierが欠損,0
+missing_smiles,SMILESが欠損,0
+invalid_smiles,SMILESが不正またはダミー原子を含む,0
+three_or_more_carboxyl_groups,カルボキシ基を3個以上含む,23
+multiple_components,SMILESに複数成分（.）を含む,12

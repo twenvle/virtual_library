@@ -1,0 +1,13 @@
+{
+  "source": "d:\\kikuchi\\virtual_library\\data\\interim\\partners_heck_filtered.csv",
+  "max_usd": 100.0,
+  "mmol": 2,
+  "mg": null,
+  "multi": false,
+  "limit": null,
+  "cache_days": 7,
+  "api": "v5",
+  "shipToCountry": "JP",
+  "category": "CSSB",
+  "started_utc": "2026-12-14T03:02:21.915321+00:00"
+}

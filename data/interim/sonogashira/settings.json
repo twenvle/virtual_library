@@ -1,0 +1,13 @@
+{
+  "source": "d:\\kikuchi\\virtual_library\\data\\interim\\partners_sonogashira_filtered.csv",
+  "max_usd": 100.0,
+  "mmol": 2,
+  "mg": null,
+  "multi": false,
+  "limit": null,
+  "cache_days": 7,
+  "api": "v5",
+  "shipToCountry": "JP",
+  "category": "CSSB",
+  "started_utc": "2026-12-13T22:00:56.735389+00:00"
+}

@@ -76,6 +76,8 @@ class PCAKMeansConfig:
     assignments_filename: str = "pca_kmeans_assignments.csv"
     variance_filename: str = "pca_explained_variance.csv"
 
+    max_molecular_weight: float | None = None
+
     def __post_init__(self) -> None:
         raw_paths = (
             (self.input_paths,)
@@ -193,49 +195,73 @@ def write_csv(path: Path, fieldnames: list[str], rows: list[dict]) -> None:
         writer.writerows(rows)
 
 
+
+def filter_products(smiles, mols, limit):
+    if limit is None:
+        return smiles, mols
+    import math
+    from rdkit.Chem import Descriptors
+    if type(limit) not in (int, float) or not math.isfinite(limit) or limit <= 0:
+        raise ValueError("reduction.max_molecular_weight must be a positive number or null")
+    indices = [i for i, mol in enumerate(mols) if Descriptors.MolWt(mol) <= limit]
+    print(f"MW <= {limit}: before={len(mols)}, excluded={len(mols)-len(indices)}, retained={len(indices)}")
+    if not indices:
+        raise ValueError("No products remain after max_molecular_weight filtering")
+    return [smiles[i] for i in indices], [mols[i] for i in indices]
+
+
 def reduce_library(config: PCAKMeansConfig) -> PCAKMeansResult:
     """設定を受け取り、代表候補・クラスタ割当・PCA分散を出力する。"""
     input_paths = list(config.input_paths)
     smiles, mols, provenance = read_and_deduplicate(input_paths)
+    smiles, mols = filter_products(smiles, mols, config.max_molecular_weight)
     n_molecules = len(smiles)
-    if n_molecules < 2:
-        raise ValueError("PCA・k-meansには重複除去後に2分子以上必要です")
-    if config.n_clusters > n_molecules:
-        raise ValueError(
-            f"Requested {config.n_clusters} clusters, but only {n_molecules} "
-            "unique valid molecules are available."
+    skip = config.max_molecular_weight is not None and n_molecules <= config.n_clusters
+    if skip:
+        labels = np.arange(n_molecules)
+        descriptor_names = []
+        scores = np.empty((n_molecules, 0))
+        ratios = np.array([])
+    else:
+        if n_molecules < 2:
+            raise ValueError("PCA・k-meansには重複除去後に2分子以上必要です")
+        if config.n_clusters > n_molecules:
+            raise ValueError(
+                f"Requested {config.n_clusters} clusters, but only {n_molecules} "
+                "unique valid molecules are available."
+            )
+
+        raw_matrix, descriptor_names = calculate_descriptor_matrix(mols)
+        scaled = StandardScaler().fit_transform(raw_matrix)
+        pca_components = config.variance if config.variance < 1 else None
+        pca = PCA(n_components=pca_components, svd_solver="full")
+        scores = pca.fit_transform(scaled)
+    
+        # MiniBatchKMeans keeps clustering practical for libraries with 100k+ rows.
+        batch_size = max(config.batch_size, config.n_clusters)
+        clusterer = MiniBatchKMeans(
+            n_clusters=config.n_clusters,
+            init="k-means++",
+            n_init=config.n_init,
+            max_iter=config.max_iter,
+            batch_size=batch_size,
+            random_state=config.random_state,
+            reassignment_ratio=0.01,
         )
-
-    raw_matrix, descriptor_names = calculate_descriptor_matrix(mols)
-    scaled = StandardScaler().fit_transform(raw_matrix)
-    pca_components = config.variance if config.variance < 1 else None
-    pca = PCA(n_components=pca_components, svd_solver="full")
-    scores = pca.fit_transform(scaled)
-
-    # MiniBatchKMeans keeps clustering practical for libraries with 100k+ rows.
-    batch_size = max(config.batch_size, config.n_clusters)
-    clusterer = MiniBatchKMeans(
-        n_clusters=config.n_clusters,
-        init="k-means++",
-        n_init=config.n_init,
-        max_iter=config.max_iter,
-        batch_size=batch_size,
-        random_state=config.random_state,
-        reassignment_ratio=0.01,
-    )
-    labels = clusterer.fit_predict(scores)
-
+        labels = clusterer.fit_predict(scores)
+    
+        ratios = pca.explained_variance_ratio_
     # Pick an actual molecule nearest each occupied centroid.
     representative_rows: list[dict] = []
     assignment_rows: list[dict] = []
     selected_indices: set[int] = set()
-    counts = np.bincount(labels, minlength=config.n_clusters)
+    counts = np.bincount(labels, minlength=len(labels) if skip else config.n_clusters)
 
-    for cluster_id in range(config.n_clusters):
+    for cluster_id in range(len(counts)):
         member_indices = np.flatnonzero(labels == cluster_id)
         if member_indices.size == 0:
             continue
-        center = clusterer.cluster_centers_[cluster_id]
+        center = scores[cluster_id] if skip else clusterer.cluster_centers_[cluster_id]
         distances = np.sum((scores[member_indices] - center) ** 2, axis=1)
         representative_index = int(member_indices[np.argmin(distances)])
         selected_indices.add(representative_index)
@@ -284,9 +310,9 @@ def reduce_library(config: PCAKMeansConfig) -> PCAKMeansResult:
         {
             "principal_component": i + 1,
             "explained_variance_ratio": float(value),
-            "cumulative_explained_variance": float(np.sum(pca.explained_variance_ratio_[:i + 1])),
+            "cumulative_explained_variance": float(np.sum(ratios[:i + 1])),
         }
-        for i, value in enumerate(pca.explained_variance_ratio_)
+        for i, value in enumerate(ratios)
     ]
     write_csv(
         variance_path,
@@ -297,9 +323,11 @@ def reduce_library(config: PCAKMeansConfig) -> PCAKMeansResult:
     print(f"Unique valid molecules: {n_molecules}")
     print(f"Descriptors used: {', '.join(descriptor_names)}")
     print(f"PCA components retained: {scores.shape[1]}")
-    print(f"Cumulative explained variance: {pca.explained_variance_ratio_.sum():.4f}")
+    print(f"Cumulative explained variance: {ratios.sum():.4f}")
     print(f"Occupied clusters / representatives: {len(representative_rows)}")
-    if len(representative_rows) < config.n_clusters:
+    if skip:
+        print("All remaining products retained without PCA or clustering.")
+    elif len(representative_rows) < config.n_clusters:
         print("Some clusters were empty; fewer representatives than requested were written.")
     print(f"Representatives: {representatives_path}")
     print(f"All assignments: {assignments_path}")
@@ -310,7 +338,7 @@ def reduce_library(config: PCAKMeansConfig) -> PCAKMeansResult:
         n_unique_molecules=n_molecules,
         n_representatives=len(representative_rows),
         n_pca_components=scores.shape[1],
-        cumulative_explained_variance=float(pca.explained_variance_ratio_.sum()),
+        cumulative_explained_variance=float(ratios.sum()),
         representatives_path=representatives_path,
         assignments_path=assignments_path,
         variance_path=variance_path,
@@ -332,6 +360,7 @@ def main() -> None:
     parser.add_argument("--n-init", type=int, default=5)
     parser.add_argument("--max-iter", type=int, default=200)
     parser.add_argument("--output-dir", type=Path, default=None)
+    parser.add_argument("--max-molecular-weight", "--max-mw", type=float)
     cli_args = parser.parse_args()
 
     if cli_args.n_clusters < 1:
@@ -341,6 +370,7 @@ def main() -> None:
 
     reduce_library(PCAKMeansConfig(
         input_paths=cli_args.input,
+        max_molecular_weight=cli_args.max_molecular_weight,
         n_clusters=cli_args.n_clusters,
         variance=cli_args.variance,
         random_state=cli_args.random_state,
