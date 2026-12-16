@@ -1,0 +1,2 @@
+﻿selection_order,product_smiles,reaction,acid_id,partner_id,nearest_previous_selected_tanimoto,source_row,status_3d,detail_3d
+825,C[C@H]1CC[C@@]2(Oc3cccc(C(=O)O)c3C(=O)O)C(C)(C)[C@@H]3CC[C@@]2(C)[C@@H]1C3,SNAr_O_arylation_alcohol_or_phenol,CSSB00000033237,CSSB00102522525,0.406250,825,embedding_failed,embedding returned -1 | embedding returned -1 | embedding returned -1

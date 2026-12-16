@@ -1,6 +1,6 @@
 # パスはこのプロジェクトのルートから指定
 input_dir: data/raw
-output_dir: outputs
+output_dir: data
 acid: acid_derivatives.csv
 # 実行しない反応は行頭に # を付ける
 partners:
@@ -26,9 +26,9 @@ chemspace:
   limit: 5  # 各CSV先頭5行。全件は null
 
 reduction:
-  max_molecular_weight: null  # 生成物の分子量上限（例 400）。null で無効
+  max_molecular_weight: 600  # 生成物の分子量上限（例 400）。null で無効
   method: fingerprint_tanimoto  # または pca_kmeans
-  target: 2500  # 両手法共通。反応を合算した目標件数
+  target: 2000  # 両手法共通。反応を合算した目標件数
   fingerprint_tanimoto:
     radius: 2
     n_bits: 2048
