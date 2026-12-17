@@ -23,7 +23,7 @@ chemspace:
   multi: false
   interval: 2
   cache_days: 7
-  limit: 5  # 各CSV先頭5行。全件は null
+  limit: null  # 各CSV先頭5行。全件は null
 
 reduction:
   max_molecular_weight: 600  # 生成物の分子量上限（例 400）。null で無効

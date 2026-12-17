@@ -106,7 +106,7 @@ class PartnerPreprocessingConfig:
 
 @dataclass(frozen=True)
 class PhthalicDerivativePreprocessingConfig:
-    """フタル酸誘導体CSVの入力・出力を指定する設定。"""
+    """フタル酸・安息香酸誘導体CSVの入力・出力を指定する設定。"""
 
     input_path: Path | str
     output_path: Path | str
@@ -114,6 +114,9 @@ class PhthalicDerivativePreprocessingConfig:
     def __post_init__(self) -> None:
         object.__setattr__(self, "input_path", Path(self.input_path))
         object.__setattr__(self, "output_path", Path(self.output_path))
+
+
+BenzoicDerivativePreprocessingConfig = PhthalicDerivativePreprocessingConfig
 
 
 # 以前のNotebook／スクリプトとの互換用。新規利用では明示的な名前を推奨。
@@ -423,11 +426,27 @@ def preprocess_csv(config: PartnerPreprocessingConfig) -> tuple[int, int, Counte
 def preprocess_phthalic_derivatives_csv(
     config: PhthalicDerivativePreprocessingConfig,
 ) -> tuple[int, int, Counter[str]]:
-    """Filter acid-side structures and write retained/excluded CSV reports.
+    """フタル酸誘導体用。複数成分またはカルボキシ基3個以上を除外。"""
+    return _preprocess_acid_csv(config, benzoic=False)
 
-    Retains entries with one connected component and at most two carboxyl
-    groups. The input must contain ``Identifier`` and ``SMILES`` columns.
-    """
+
+def preprocess_benzoic_derivatives_csv(
+    config: PhthalicDerivativePreprocessingConfig,
+) -> tuple[int, int, Counter[str]]:
+    """安息香酸誘導体用。複数成分またはカルボキシ基2個以上を除外。"""
+    return _preprocess_acid_csv(config, benzoic=True)
+
+
+def _preprocess_acid_csv(config: PhthalicDerivativePreprocessingConfig, *,
+                         benzoic: bool) -> tuple[int, int, Counter[str]]:
+    labels = ACID_DERIVATIVE_REASON_LABELS.copy()
+    reason_key = "three_or_more_carboxyl_groups"
+    if benzoic:
+        del labels[reason_key]
+        reason_key = "two_or_more_carboxyl_groups"
+        labels[reason_key] = "カルボキシ基を2個以上含む"
+    limit = 2 if benzoic else 3
+    acid = "benzoic" if benzoic else "phthalic"
     pd, Chem, _, _ = _deps()
     frame = pd.read_csv(config.input_path, encoding="utf-8-sig")
     columns = {str(column).casefold(): str(column) for column in frame.columns}
@@ -439,7 +458,7 @@ def preprocess_phthalic_derivatives_csv(
     carboxyl_query = _compile(Chem, "[CX3](=[OX1])[O;H1,-1]")
     accepted: list[dict[str, str]] = []
     excluded: list[dict[str, str]] = []
-    counts: Counter[str] = Counter({key: 0 for key in ACID_DERIVATIVE_REASON_LABELS})
+    counts: Counter[str] = Counter({key: 0 for key in labels})
 
     for _, row in frame.iterrows():
         identifier = "" if pd.isna(row[identifier_column]) else str(row[identifier_column]).strip()
@@ -467,8 +486,8 @@ def preprocess_phthalic_derivatives_csv(
             else:
                 matches = mol.GetSubstructMatches(carboxyl_query, uniquify=True)
                 carboxyl_carbons = {match[0] for match in matches}
-                if len(carboxyl_carbons) >= 3:
-                    reason = "three_or_more_carboxyl_groups"
+                if len(carboxyl_carbons) >= limit:
+                    reason = reason_key
 
         smiles = _output_smiles(Chem, mol, smiles, reason)
         if reason is None:
@@ -479,7 +498,7 @@ def preprocess_phthalic_derivatives_csv(
                 "Identifier": identifier,
                 "SMILES": smiles,
                 "exclusion_reason": reason,
-                "reason_description": ACID_DERIVATIVE_REASON_LABELS[reason],
+                "reason_description": labels[reason],
             })
 
     config.output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -507,13 +526,13 @@ def preprocess_phthalic_derivatives_csv(
         writer.writerows(
             {
                 "exclusion_reason": key,
-                "description": ACID_DERIVATIVE_REASON_LABELS[key],
+                "description": labels[key],
                 "count": value,
             }
             for key, value in counts.items()
         )
 
-    print("Preprocessing: phthalic acid derivatives")
+    print(f"Preprocessing: {acid} acid derivatives")
     print(f"Rows read: {len(frame)}")
     print(f"Rows retained: {len(accepted)}")
     print(f"Rows excluded: {len(excluded)}")

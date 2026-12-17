@@ -1,7 +1,7 @@
 {
-  "source": "d:\\kikuchi\\virtual_library\\data\\interim\\phthalic_acid_filtered.csv",
+  "source": "d:\\kikuchi\\virtual_library\\data\\interim\\benzoic_acid_filtered.csv",
   "max_usd": 100.0,
-  "mmol": 2,
+  "mmol": 1.53,
   "mg": null,
   "multi": false,
   "limit": null,
@@ -9,5 +9,5 @@
   "api": "v5",
   "shipToCountry": "JP",
   "category": "CSSB",
-  "started_utc": "2026-12-13T14:07:12.198123+00:00"
+  "started_utc": "2026-12-16T13:04:40.820927+00:00"
 }

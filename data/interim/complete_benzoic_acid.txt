@@ -1,0 +1,1 @@
+{'api_key_file': WindowsPath('d:/kikuchi/virtual_library/chemspace_api_key.txt'), 'max_usd': 100, 'mmol': 1.53, 'mg': None, 'multi': False, 'interval': 2, 'cache_days': 7, 'limit': None}
